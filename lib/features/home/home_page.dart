@@ -28,6 +28,11 @@ class _HomePageState extends State<HomePage> {
   String? _role; // customer / vendor / company
   bool _loadingRole = true;
 
+  // مثال متغيرات فلترة (عدّلها بحسب منطقك)
+  bool _filterNewest = false;
+  bool _filterCheapest = false;
+  bool _filterMostExpensive = false;
+
   @override
   void initState() {
     super.initState();
@@ -121,6 +126,127 @@ class _HomePageState extends State<HomePage> {
     return Icons.inventory_2;
   }
 
+  // دالة فتح شريط الفلترة المزخرف
+  void _openFilterSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 10,
+                    offset: Offset(0, -4),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // شريط علوي صغير مزخرف (handle)
+                    Container(
+                      width: 50,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF2196F3),
+                            Color(0xFF673AB7),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'فلترة المنتجات',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // أمثلة فلاتر – اربطها بمنطقك
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        FilterChip(
+                          label: const Text('الأحدث'),
+                          selected: _filterNewest,
+                          onSelected: (v) {
+                            setModalState(() => _filterNewest = v);
+                          },
+                        ),
+                        FilterChip(
+                          label: const Text('الأرخص'),
+                          selected: _filterCheapest,
+                          onSelected: (v) {
+                            setModalState(() => _filterCheapest = v);
+                          },
+                        ),
+                        FilterChip(
+                          label: const Text('الأغلى'),
+                          selected: _filterMostExpensive,
+                          onSelected: (v) {
+                            setModalState(() => _filterMostExpensive = v);
+                          },
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          child: const Text('إعادة تعيين'),
+                          onPressed: () {
+                            setState(() {
+                              _filterNewest = false;
+                              _filterCheapest = false;
+                              _filterMostExpensive = false;
+                            });
+                            Navigator.pop(context);
+                          },
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF673AB7),
+                          ),
+                          child: const Text('تطبيق'),
+                          onPressed: () {
+                            // هنا استدعِ دالة تعيد تحميل بيانات المتجر بحسب الفلاتر
+                            // مثال: _reloadStoreWithFilters();
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loadingRole) {
@@ -142,16 +268,53 @@ class _HomePageState extends State<HomePage> {
     ];
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: true,
+
       appBar: AppBar(
-        title: Text(titles[_index]),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        centerTitle: true,
+        title: Text(
+          titles[_index],
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [
+                Color(0xFF2196F3),
+                Color(0xFF673AB7),
+              ],
+            ),
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(24),
+              bottomRight: Radius.circular(24),
+            ),
+          ),
+        ),
+
         actions: [
+          // زر الفلترة في تبويب المتجر فقط
+          if (_index == 0)
+            IconButton(
+              icon: const Icon(Icons.filter_list, color: Colors.white),
+              tooltip: 'فلترة المنتجات',
+              onPressed: _openFilterSheet,
+            ),
+
           // في تبويب المتجر فقط → أيقونة المبيعات / السلة
           if (_index == 0)
             IconButton(
-              icon: const Icon(Icons.bar_chart),
-              tooltip: _role == 'customer'
-                  ? 'سلة المشتريات'
-                  : 'إدارة المبيعات',
+              icon: const Icon(Icons.bar_chart, color: Colors.white),
+              tooltip:
+                  _role == 'customer' ? 'سلة المشتريات' : 'إدارة المبيعات',
               onPressed: () {
                 if (_role == 'company') {
                   Navigator.of(context).push(
@@ -178,7 +341,7 @@ class _HomePageState extends State<HomePage> {
           // في تبويب "منتجاتي" للشركة/التاجر فقط → زر إضافة منتج
           if (_index == 2 && (_role == 'company' || _role == 'vendor'))
             IconButton(
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add, color: Colors.white),
               tooltip: 'إضافة منتج',
               onPressed: () {
                 Navigator.of(context).push(
@@ -190,13 +353,29 @@ class _HomePageState extends State<HomePage> {
             ),
 
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: _logout,
             tooltip: 'تسجيل الخروج',
           ),
         ],
       ),
-      body: pages[_index],
+
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0x332196F3),
+              Colors.white,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: pages[_index],
+        ),
+      ),
+
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),

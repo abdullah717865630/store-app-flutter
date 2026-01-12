@@ -6,7 +6,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'firebase_options.dart';
 import 'shared/models/cart_item.dart';
 import 'features/splash/splash_page.dart';
-import 'features/home/home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,21 +27,14 @@ Future<void> main() async {
   await Hive.openBox<CartItem>('cartBox');
   await Hive.openBox('productsBox');
 
-  final authBox = Hive.box('authBox');
-  final String? uid = authBox.get('uid') as String?;
-
-  runApp(MyApp(initialUid: uid));
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  final String? initialUid;
-
-  const MyApp({super.key, this.initialUid});
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final bool isLoggedIn = initialUid != null;
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Store App',
@@ -50,9 +42,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         colorSchemeSeed: Colors.blue,
       ),
-      // لو المستخدم قديم → مباشرة HomePage
-      // لو جديد → Splashscreen (ومنها يروح Onboarding ثم Login)
-      home: isLoggedIn ? const HomePage() : const Splashscreen(),
+      home: const Splashscreen(),
     );
   }
 }

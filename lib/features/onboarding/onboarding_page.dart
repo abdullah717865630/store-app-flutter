@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
 import '../auth/login_page.dart';
 
 class OnboardingPage extends StatefulWidget {
@@ -41,7 +43,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
     }
   }
 
-  void _goToLogin() {
+  Future<void> _goToLogin() async {
+    final authBox = Hive.box('authBox');
+    await authBox.put('seenOnboarding', true);
+
+    if (!mounted) return;
+
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginPage()),
@@ -75,9 +82,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 controller: _controller,
                 itemCount: _pages.length,
                 onPageChanged: (index) {
-                  setState(() {
-                    _currentIndex = index;
-                  });
+                  setState(() => _currentIndex = index);
                 },
                 itemBuilder: (context, index) {
                   final item = _pages[index];
@@ -114,7 +119,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

@@ -12,61 +12,22 @@ class StorePage extends StatefulWidget {
 
 class _StorePageState extends State<StorePage> {
   final _db = DatabaseService();
-  
-  // نطاق السعر الافتراضي
+
+  // نطاق السعر الافتراضي – سيتم التحكم به من HomePage
   RangeValues _priceRange = const RangeValues(0, 10000);
-  final double _maxPrice = 10000;
+
+  // دالة لتحديث نطاق السعر من الخارج (من الهوم)
+  void updatePriceRange(RangeValues newRange) {
+    setState(() {
+      _priceRange = newRange;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // شريط فلترة السعر
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          color: Colors.grey[100],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'فلترة حسب السعر',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        _priceRange = RangeValues(0, _maxPrice);
-                      });
-                    },
-                    child: const Text('إعادة تعيين'),
-                  ),
-                ],
-              ),
-              Text(
-                'من ${_priceRange.start.toInt()} إلى ${_priceRange.end.toInt()} ر.س',
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-              ),
-              RangeSlider(
-                values: _priceRange,
-                min: 0,
-                max: _maxPrice,
-                divisions: 100,
-                labels: RangeLabels(
-                  '${_priceRange.start.toInt()}',
-                  '${_priceRange.end.toInt()}',
-                ),
-                onChanged: (values) {
-                  setState(() {
-                    _priceRange = values;
-                  });
-                },
-              ),
-            ],
-          ),
-        ),
+        // ما عاد في شريط فلترة هنا
 
         // عرض المنتجات
         Expanded(
@@ -77,7 +38,8 @@ class _StorePageState extends State<StorePage> {
                 return const Center(child: CircularProgressIndicator());
               }
 
-              if (!snapshot.hasData || snapshot.data!.snapshot.value == null) {
+              if (!snapshot.hasData ||
+                  snapshot.data!.snapshot.value == null) {
                 return const Center(
                     child: Text('لا توجد منتجات متاحة حالياً'));
               }
@@ -107,7 +69,8 @@ class _StorePageState extends State<StorePage> {
 
               return GridView.builder(
                 padding: const EdgeInsets.all(12),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
@@ -120,9 +83,10 @@ class _StorePageState extends State<StorePage> {
                   final name = product['name'] as String? ?? '';
                   final price = (product['price'] ?? 0).toString();
                   final ownerRole = product['ownerRole'] as String? ?? '';
-                  final minQtyForCustomer = product['minQtyForCustomer'] is int
-                      ? product['minQtyForCustomer'] as int
-                      : 1;
+                  final minQtyForCustomer =
+                      product['minQtyForCustomer'] is int
+                          ? product['minQtyForCustomer'] as int
+                          : 1;
 
                   return Card(
                     elevation: 2,
@@ -140,15 +104,17 @@ class _StorePageState extends State<StorePage> {
                                 ? Image.network(
                                     imageUrl,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) =>
-                                        const Center(
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            const Center(
                                       child: Icon(Icons.broken_image),
                                     ),
                                   )
                                 : Container(
                                     color: Colors.grey[200],
                                     child: const Center(
-                                      child: Icon(Icons.image_not_supported),
+                                      child: Icon(
+                                          Icons.image_not_supported),
                                     ),
                                   ),
                           ),
@@ -156,7 +122,8 @@ class _StorePageState extends State<StorePage> {
                         Padding(
                           padding: const EdgeInsets.all(8),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
                             children: [
                               Text(
                                 name,

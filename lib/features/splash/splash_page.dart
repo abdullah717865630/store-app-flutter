@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 
-import '../home/home_page.dart';
-import '../onboarding/onboarding_page.dart';
+import '../auth/login_page.dart';
 
 class Splashscreen extends StatefulWidget {
   const Splashscreen({super.key});
@@ -20,28 +18,19 @@ class _SplashscreenState extends State<Splashscreen> {
   }
 
   Future<void> _goNext() async {
-    await Future.delayed(const Duration(seconds: 3));
-
-    final authBox = Hive.box('authBox');
-    final String? uid = authBox.get('uid') as String?;
+    await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted) return;
 
-    if (uid != null) {
-      // مستخدم قديم → مباشرة إلى HomePage
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const HomePage()),
-        (route) => false,
-      );
-    } else {
-      // مستخدم جديد → إلى شاشات الشرح
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const OnboardingPage()),
-        (route) => false,
-      );
-    }
+    // فقط لأجل التأكد
+    // ستشاهد "GO NEXT" في Debug Console
+    // print('GO NEXT');
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (route) => false,
+    );
   }
 
   @override
